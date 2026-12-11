@@ -1386,6 +1386,7 @@ export default function Mainnet({ mode = 'beginner', onWalletChange }: { mode?: 
     setOnboardingStatus('done')
     persistOnboardingStatus('done')
     setTab('wallet')
+    if (hasEncryptedMnemonic() && !getMnemonic()) setShowUnlockForm(true)
   }
 
   const handleOnboardingCreate = async (passphrase: string, addrTypePref: AddressType, mnemonicOverride?: string) => {

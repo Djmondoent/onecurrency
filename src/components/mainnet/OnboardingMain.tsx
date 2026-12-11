@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
-import { getAddressType, setAddressType, AddressType, getMnemonic, unlockMnemonic } from '../../lib/storage.mainnet'
+import { getAddressType, setAddressType, AddressType, getMnemonic, unlockMnemonic, lockSessionMnemonic } from '../../lib/storage.mainnet'
 import { generateMnemonic, isLegacyTwentyWordMnemonic, isSupportedMnemonic, normalizeMnemonic } from '../../lib/wallet.mainnet'
 import { encryptMnemonic, decryptMnemonic } from '../../lib/crypto'
 import QrScanner from '../QrScanner'
 import WindowShell from '../WindowShell'
 
 type Mode = 'beginner' | 'advanced'
-type Stage = 'welcome' | 'explain' | 'create' | 'restore' | 'backup' | 'success'
+type Stage = 'welcome' | 'explain' | 'create' | 'restore' | 'backup' | 'confirm' | 'lock' | 'success'
 type Journey = 'create' | 'restore' | null
 type RestoreMethod = 'phrase' | 'encrypted' | 'qr'
 
@@ -53,6 +53,12 @@ export default function OnboardingMain({
   const [backupTouched, setBackupTouched] = useState(false)
   const [showBackupQr, setShowBackupQr] = useState(false)
   const [revealedWords, setRevealedWords] = useState<string[]>([])
+  const [confirmWords, setConfirmWords] = useState<string[]>([])
+  const [confirmShuffled, setConfirmShuffled] = useState<string[]>([])
+  const [confirmOrder, setConfirmOrder] = useState<number[]>([])
+  const [confirmStatus, setConfirmStatus] = useState('')
+  const [lockPassword, setLockPassword] = useState('')
+  const [lockStatus, setLockStatus] = useState('')
   const [wordsStatus, setWordsStatus] = useState('')
 
   useEffect(() => {
@@ -82,7 +88,7 @@ export default function OnboardingMain({
       { key: 'explain', label: 'How It Works' },
       { key: journey === 'restore' ? 'restore' : 'create', label: journey === 'restore' ? 'Restore' : 'Create' },
     ]
-    if (journey === 'create') base.push({ key: 'backup', label: 'Save Backup' })
+    if (journey === 'create') base.push({ key: 'backup', label: 'Save Backup' }, { key: 'confirm', label: 'Confirm Backup' }, { key: 'lock', label: 'Lock Wallet' })
     else if (stage === 'success') base.push({ key: 'success', label: 'Ready' })
     return base
   }, [journey, stage])
@@ -158,24 +164,83 @@ export default function OnboardingMain({
   const handleRevealWords = async () => {
     setWordsStatus('')
     try {
-      let words = getMnemonic()
-      if (!words) {
-        const password = (walletPassword || backupUnlockPassword).trim()
-        if (!password) {
-          setWordsStatus('Enter your wallet password first.')
-          return
-        }
-        words = await unlockMnemonic(password)
-      }
-      const list = (words || '').trim().split(/\s+/).filter(Boolean)
-      if (!list.length) {
-        setWordsStatus('Unable to show your recovery words right now.')
+      const list = await resolveWords()
+      if (!list) {
+        setWordsStatus('Enter your wallet password first.')
         return
       }
       setRevealedWords(list)
       setBackupTouched(true)
     } catch (e: any) {
       setWordsStatus(e?.message || 'Unable to show your recovery words right now.')
+    }
+  }
+
+  const resolveWords = async (): Promise<string[] | null> => {
+    let words = getMnemonic()
+    if (!words) {
+      const password = (walletPassword || backupUnlockPassword).trim()
+      if (!password) return null
+      words = await unlockMnemonic(password)
+    }
+    const list = (words || '').trim().split(/\s+/).filter(Boolean)
+    return list.length ? list : null
+  }
+
+  const goToConfirm = async () => {
+    setWordsStatus('')
+    try {
+      const list = await resolveWords()
+      if (!list) {
+        setWordsStatus('Enter your wallet password first.')
+        return
+      }
+      const shuffled = [...list]
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        const tmp = shuffled[i]
+        shuffled[i] = shuffled[j]
+        shuffled[j] = tmp
+      }
+      setConfirmWords(list)
+      setConfirmShuffled(shuffled)
+      setConfirmOrder([])
+      setConfirmStatus('')
+      setStage('confirm')
+    } catch (e: any) {
+      setWordsStatus(e?.message || 'Unable to prepare the confirmation right now.')
+    }
+  }
+
+  const checkConfirm = () => {
+    const ok = confirmOrder.length === confirmWords.length && confirmOrder.every((chipIdx, i) => confirmShuffled[chipIdx].toLowerCase() === confirmWords[i].toLowerCase())
+    if (!ok) {
+      setConfirmStatus('That order is not your recovery phrase. Tap the words in the order you wrote them down.')
+      setConfirmOrder([])
+      return
+    }
+    setConfirmStatus('')
+    setStage('lock')
+  }
+
+  const handleLockWallet = async () => {
+    setLockStatus('')
+    const pw = lockPassword.trim()
+    if (!pw) {
+      setLockStatus('Enter the password you created for this wallet.')
+      return
+    }
+    try {
+      const phrase = await unlockMnemonic(pw)
+      const list = await resolveWords()
+      if (!phrase || !list || phrase.trim().toLowerCase() !== list.join(' ').toLowerCase()) {
+        setLockStatus('That password does not open this wallet. Try again.')
+        return
+      }
+      lockSessionMnemonic()
+      onDone()
+    } catch {
+      setLockStatus('That password does not open this wallet. Try again.')
     }
   }
 
@@ -627,9 +692,9 @@ export default function OnboardingMain({
                 className="btn btn-primary onboarding-main-button"
                 type="button"
                 disabled={!backupTouched}
-                onClick={onDone}
+                onClick={initialStage === 'backup' ? onDone : goToConfirm}
               >
-                I Saved My Backup - Go to Wallet
+                {initialStage === 'backup' ? 'I Saved My Backup - Go to Wallet' : 'Continue — Confirm My Backup'}
               </button>
             </div>
             {backupStatus && <div className="badge">{backupStatus}</div>}
@@ -640,6 +705,83 @@ export default function OnboardingMain({
               </div>
             )}
             {successMessage && <div className="note onboarding-note-block">{successMessage}</div>}
+          </div>
+        )}
+
+        {stage === 'confirm' && (
+          <div className="onboarding-panel">
+            <div className="onboarding-copy">
+              <h2>Tap the words in order</h2>
+              <p className="subtle">Prove you wrote the phrase down.</p>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
+              {confirmShuffled.map((word, chipIdx) => {
+                const orderPos = confirmOrder.indexOf(chipIdx)
+                const selected = orderPos >= 0
+                return (
+                  <button
+                    key={chipIdx}
+                    type="button"
+                    className="btn"
+                    translate="no"
+                    style={selected ? { borderColor: 'var(--accent, #f5a623)', fontWeight: 700 } : undefined}
+                    onClick={() => {
+                      setConfirmStatus('')
+                      setConfirmOrder((prev) => selected ? prev.filter((v) => v !== chipIdx) : [...prev, chipIdx])
+                    }}
+                  >
+                    {selected ? (orderPos + 1) + '  ' : ''}{word}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="note onboarding-note-block" style={{ marginTop: 12 }}>
+              Your phrase is checked on this device. Nothing about it is sent anywhere.
+            </div>
+            {confirmStatus && <div className="badge" style={{ marginTop: 12 }}>{confirmStatus}</div>}
+            <div className="onboarding-actions onboarding-actions--stack" style={{ marginTop: 16 }}>
+              <button className="btn btn-primary onboarding-main-button" type="button" disabled={confirmOrder.length !== confirmWords.length} onClick={checkConfirm}>
+                Confirm backup
+              </button>
+              <button className="btn onboarding-main-button" type="button" onClick={() => setStage('backup')}>
+                Back — See My Words Again
+              </button>
+            </div>
+          </div>
+        )}
+
+        {stage === 'lock' && (
+          <div className="onboarding-panel">
+            <div className="onboarding-copy">
+              <h2>Lock your wallet</h2>
+              <p className="subtle">
+                Your wallet is encrypted on this device and opens with your password. Enter your password to lock it now — this proves your password works before you rely on it.
+              </p>
+            </div>
+            <label className="onboarding-field" style={{ display: 'block', marginTop: 12 }}>
+              <span className="onboarding-field-label">Password</span>
+              <input
+                className="input"
+                type="password"
+                form="noop-pass-form"
+                autoComplete="off"
+                value={lockPassword}
+                onChange={(e) => setLockPassword(e.target.value)}
+                placeholder="Enter your wallet password"
+              />
+            </label>
+            <div className="note onboarding-note-block" style={{ marginTop: 12 }}>
+              Use a strong password you will remember. Only you know it — it never leaves this device. Lose your phrase and there is no recovery, not even from us.
+            </div>
+            {lockStatus && <div className="badge" style={{ marginTop: 12 }}>{lockStatus}</div>}
+            <div className="onboarding-actions onboarding-actions--stack" style={{ marginTop: 16 }}>
+              <button className="btn btn-primary onboarding-main-button" type="button" onClick={handleLockWallet}>
+                Lock wallet
+              </button>
+              <button className="btn onboarding-main-button" type="button" onClick={onDone}>
+                Skip — Go to Wallet
+              </button>
+            </div>
           </div>
         )}
 
