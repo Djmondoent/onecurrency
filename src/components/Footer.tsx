@@ -29,6 +29,18 @@ type FooterProps = {
 }
 
 export default function Footer({ variant = 'advanced' }: FooterProps) {
+  const [installPrompt, setInstallPrompt] = React.useState<any>(null)
+  const [installed, setInstalled] = React.useState<boolean>(() => {
+    try { return window.matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true } catch { return false }
+  })
+  React.useEffect(() => {
+    const onPrompt = (e: any) => { e.preventDefault(); setInstallPrompt(e) }
+    const onInstalled = () => { setInstalled(true); setInstallPrompt(null) }
+    window.addEventListener('beforeinstallprompt', onPrompt)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => { window.removeEventListener('beforeinstallprompt', onPrompt); window.removeEventListener('appinstalled', onInstalled) }
+  }, [])
+  const isIos = typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent)
   const [activeFeature, setActiveFeature] = React.useState(featureList[0].id)
   const currentFeature = featureList.find((f) => f.id === activeFeature) || featureList[0]
   const [activeHowTo, setActiveHowTo] = React.useState(howToList[0].id)
@@ -59,6 +71,29 @@ export default function Footer({ variant = 'advanced' }: FooterProps) {
           <a className="btn" href="https://github.com/Djmondoent/onecurrency/issues" target="_blank" rel="noreferrer">Report an issue</a>
         </div>
       </section>
+      {!installed && (
+        <section aria-label="Install the app" style={{ marginBottom: 20, padding: '18px 20px', border: '1px solid rgba(148,163,184,0.25)', borderRadius: 12, background: 'linear-gradient(180deg, rgba(30,41,59,0.55), rgba(15,23,42,0.55))' }}>
+          <div className="kv" style={{ fontWeight: 700, color: '#f1f5f9', fontSize: 17 }}>Get the OneCurrency app</div>
+          <p style={{ margin: '10px 0 0', color: '#cbd5e1', maxWidth: 760 }}>
+            Install OneCurrency on your phone straight from this website — no app store needed. It opens full-screen from your home screen, and your keys stay on your device just like here.
+          </p>
+          <div className="row" style={{ gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+            {installPrompt ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={async () => { try { await installPrompt.prompt(); const choice = await installPrompt.userChoice; if (choice && choice.outcome === 'accepted') setInstallPrompt(null) } catch {} }}
+              >
+                Install App
+              </button>
+            ) : isIos ? (
+              <span style={{ color: '#e2e8f0' }}>On iPhone: tap the <strong>Share</strong> button in Safari, then <strong>Add to Home Screen</strong>.</span>
+            ) : (
+              <span style={{ color: '#e2e8f0' }}>On Android: open your browser menu and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</span>
+            )}
+          </div>
+        </section>
+      )}
       {variant === 'advanced' && (
         <>
           <div className="kv" style={{ fontWeight: 600, color: '#e2e8f0' }}>Features</div>

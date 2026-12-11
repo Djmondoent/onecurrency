@@ -38,11 +38,14 @@ createRoot(document.getElementById('root')!).render(
 // Init window controls after first render
 setTimeout(() => { try { initWindowManager() } catch {} }, 0)
 
+// Register the PWA service worker (app-shell caching only; it never caches
+// API responses or wallet data). Also clears caches from the retired
+// offline-mode experiment.
 try {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations()
-      .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
-      .catch(() => {})
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {})
+    })
   }
   if ('caches' in window) {
     caches.keys()
