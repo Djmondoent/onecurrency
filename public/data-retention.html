@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index,follow" />
+    <title>OneCurrency Data Retention and Disposal Policy | OneCurrency</title>
+    <meta name="description" content="OneCurrency Data Retention and Disposal Policy: how long One Currency LLC keeps each kind of data and how it is disposed of." />
+    <link rel="canonical" href="https://onecurrency.net/data-retention.html" />
+    <meta name="theme-color" content="#0a0f1f" />
+    <meta name="application-name" content="OneCurrency" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://onecurrency.net/data-retention.html" />
+    <meta property="og:site_name" content="OneCurrency" />
+    <meta property="og:title" content="OneCurrency Data Retention and Disposal Policy" />
+    <meta property="og:description" content="Self-custody Bitcoin software. Your keys stay with you. OneCurrency never has access to your funds, bank login, or identity documents." />
+    <style>
+      :root {
+        --bg: #0a0f1f;
+        --panel: #111827;
+        --text: #e5e7eb;
+        --muted: #94a3b8;
+        --accent: #22d3ee;
+        --border: rgba(148, 163, 184, 0.18);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        min-height: 100%;
+        font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+        background: radial-gradient(1100px 520px at 85% -10%, rgba(34, 211, 238, 0.12), transparent 55%),
+                    radial-gradient(900px 500px at 10% 20%, rgba(56, 189, 248, 0.14), transparent 60%),
+                    var(--bg);
+        color: var(--text);
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .wrap { max-width: 900px; margin: 0 auto; padding: 40px 20px 60px; }
+      .hero {
+        background: linear-gradient(130deg, rgba(17, 24, 39, 0.95), rgba(15, 23, 42, 0.95));
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+      }
+      .hero h1 { margin: 0 0 8px; font-size: 30px; }
+      .hero p { margin: 0; color: var(--muted); line-height: 1.6; }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px 18px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.24);
+        margin-top: 12px;
+      }
+      .card h2 { margin: 0 0 6px; font-size: 19px; }
+      .card p { margin: 0; color: var(--muted); line-height: 1.65; }
+      .footer {
+        margin-top: 40px;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .footer .links { display: flex; gap: 12px; flex-wrap: wrap; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="hero">
+        <h1>OneCurrency Data Retention and Disposal Policy</h1>
+        <p>Effective December 11, 2026 &middot; Version 1.0 &middot; One Currency LLC &middot; OneCurrency (onecurrency.net)</p>
+        <p style="margin-top: 10px;">The short version: OneCurrency holds almost no consumer data. Your wallet data lives only on your device, our server logs are kept no longer than 30 days, and everything else we hold has a set retention period and is deleted when it ends.</p>
+      </div>
+
+      <div class="card">
+        <h2>1. Purpose and scope</h2>
+        <p>This policy defines how One Currency LLC (&ldquo;OneCurrency&rdquo;) retains and disposes of data in connection with the OneCurrency application and website. It is reviewed at least annually and whenever our data practices change, and it is written to comply with applicable data privacy law.</p>
+      </div>
+      <div class="card">
+        <h2>2. Guiding principle: we hold almost nothing</h2>
+        <p>OneCurrency is self-custody Bitcoin wallet software. The company operates no user accounts and its servers do not store or process consumer financial data, bank credentials, payment card data, private keys, passwords, or recovery phrases. Consumer wallet data exists only on the consumer&rsquo;s own device. Because there is no central store of consumer data, most retention and deletion is directly controlled by the consumer.</p>
+      </div>
+      <div class="card">
+        <h2>3. Wallet data (on the consumer&rsquo;s device only)</h2>
+        <p>Private keys, the recovery phrase, and wallet settings are generated on the device and stored there in encrypted form (PBKDF2, 150,000 iterations, AES-256-GCM). OneCurrency cannot access, copy, or delete this data. Retention: until the consumer deletes the wallet or uninstalls the application. Disposal is performed by the consumer deleting the wallet/app, which destroys the encrypted data and its keys with it.</p>
+      </div>
+      <div class="card">
+        <h2>4. Website and server access logs</h2>
+        <p>Our web server records standard access logs (IP address, timestamps, pages requested) for security and operations. Retention: no longer than 30 days, after which logs are rotated and permanently deleted.</p>
+      </div>
+      <div class="card">
+        <h2>5. Partner-integration data (Plaid and Stripe, when live)</h2>
+        <p>Bank credentials are entered only inside Plaid&rsquo;s own interface and never reach OneCurrency systems. Where a token exchange is performed to complete a funding session, access tokens are discarded at the end of that session and are not retained. Transaction status records (for example, whether a purchase completed) are retained no longer than 12 months for accounting and dispute handling, then deleted.</p>
+      </div>
+      <div class="card">
+        <h2>6. Business correspondence and support</h2>
+        <p>Email and business records (for example, correspondence with partners and vendors) are retained for the duration of the business relationship and up to 3 years afterward for legal and accounting purposes, then deleted. Support communications are retained no longer than 24 months after the matter is resolved, then deleted.</p>
+      </div>
+      <div class="card">
+        <h2>7. Disposal methods</h2>
+        <p>Electronic records are disposed of by secure deletion from the systems holding them; encrypted data is disposed of by destroying the associated encryption keys (cryptographic erasure). Device-held wallet data is disposed of by the consumer&rsquo;s deletion of the wallet or application. OneCurrency keeps no paper records containing consumer data.</p>
+      </div>
+      <div class="card">
+        <h2>8. Consumer rights and requests</h2>
+        <p>Because wallet data lives only on the consumer&rsquo;s device, consumers delete it directly at any time, with no request to us required. For any business records we do hold that relate to a consumer, the consumer may request access or deletion by writing to <a href="mailto:info@onecurrency.net">info@onecurrency.net</a>; we respond within 45 days. Records subject to a legal hold or a legal retention obligation are kept only as long as that obligation requires and are deleted promptly once it ends.</p>
+      </div>
+      <div class="card">
+        <h2>9. Review</h2>
+        <p>This policy is reviewed at least once every 12 months by the Founder, and sooner if our products, integrations, or applicable law change. Material changes are reflected in our published <a href="/privacy.html">privacy policy</a>.</p>
+      </div>
+
+      <div class="footer">
+        <div>OneCurrency Data Retention and Disposal Policy</div>
+        <div class="links">
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/faq.html">FAQ</a>
+          <a href="https://onecurrency.net">Open wallet</a>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
