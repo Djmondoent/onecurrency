@@ -307,7 +307,7 @@ export default function OnboardingMain({
           <span className="pill ghost">Self-custody</span>
         </div>
         <h1>Welcome to One Currency</h1>
-        <p>A simple Bitcoin wallet where you control your keys.</p>
+        <p>A simple Bitcoin wallet that puts you in control.</p>
       </section>
 
       <div className="onboarding-steps" aria-label="Setup progress">
@@ -333,8 +333,9 @@ export default function OnboardingMain({
           <div className="onboarding-panel">
             <div className="onboarding-copy">
               <h2>Welcome to One Currency</h2>
-              <p className="subtle">A simple Bitcoin wallet where you control your keys.</p>
-              <p className="onboarding-note">No account with OneCurrency. No KYC by OneCurrency. Your Bitcoin keys stay with you, and you are in full control of your funds at all times. Optional third-party buy and bank features (bank linking coming soon) run their own login and identity checks inside their own flows &mdash; OneCurrency never sees your bank login or identity documents.</p>
+              <p className="subtle">A simple Bitcoin wallet that puts you in control.</p>
+              <p className="onboarding-note">Your wallet lives on your device. Your keys never leave it, and your Bitcoin stays yours at all times &mdash; there is no account to create and nothing to sign up for.</p>
+              <p className="onboarding-note">Optional features from trusted third parties, like bank linking with Plaid (coming soon), open in their own secure window. Your bank login and identity documents go to them only &mdash; never to OneCurrency.</p>
             </div>
             <div className="onboarding-actions onboarding-actions--stack">
               <button className="btn btn-primary onboarding-main-button" type="button" onClick={openCreateFlow}>
