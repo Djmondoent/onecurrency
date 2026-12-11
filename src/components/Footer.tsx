@@ -73,8 +73,9 @@ export default function Footer({ variant = 'advanced' }: FooterProps) {
           <div className="row" style={{ gap: 10, flexWrap: 'wrap', marginTop: 6 }}>
             <a className="btn" href="/tutorial.html">Quick Start Tutorial</a>
             <a className="btn" href="/faq.html">FAQ</a>
+            <a className="btn" href="/privacy.html">Privacy Policy</a>
           </div>
-          <div className="subtle" style={{ marginTop: 8 }}>Non-custodial. No sign-up. Keep your seed safe.</div>
+          <div className="subtle" style={{ marginTop: 8 }}>Non-custodial. No account with OneCurrency, and no KYC by OneCurrency. Keep your seed safe.</div>
         </>
       )}
 
@@ -99,8 +100,9 @@ export default function Footer({ variant = 'advanced' }: FooterProps) {
           <div className="row" style={{ gap: 10, flexWrap: 'wrap', marginTop: 10 }}>
             <a className="btn" href="/tutorial.html">Quick Start Tutorial</a>
             <a className="btn" href="/faq.html">FAQ</a>
+            <a className="btn" href="/privacy.html">Privacy Policy</a>
           </div>
-          <div className="subtle" style={{ marginTop: 8 }}>Non-custodial. No sign-up. Keep your seed safe.</div>
+          <div className="subtle" style={{ marginTop: 8 }}>Non-custodial. No account with OneCurrency, and no KYC by OneCurrency. Keep your seed safe.</div>
         </>
       )}
 

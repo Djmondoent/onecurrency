@@ -4,6 +4,16 @@ OneCurrency is an open-source, self-custody Bitcoin wallet that runs in the brow
 
 Live app: https://onecurrency.net
 
+Privacy policy: https://onecurrency.net/privacy.html
+
+## What OneCurrency is (and is not)
+OneCurrency is Bitcoin software: a self-custody wallet. It is **not** a bank, exchange, or custodian. You are in full control of your funds at all times &mdash; your keys and seed stay on your device, and OneCurrency never has access to your funds, your bank or account information, or your identity (KYC) documents. The wallet itself requires no account with OneCurrency and no KYC by OneCurrency.
+
+Buying Bitcoin is handled by third-party providers (today, MoonPay). Coming soon (planned, not live yet): optional bank linking through Plaid, and buying/identity verification through Stripe Crypto Onramp. When you choose to use those features, your bank login, account details, and identity checks are handled entirely by that third party inside its own flow &mdash; they never touch OneCurrency's servers, OneCurrency cannot see them, and OneCurrency receives only the status of your purchase.
+
+## Quantum security
+On December 2, 2026, the NSA, CISA, and the White House cyber office urged faster migration to post-quantum cryptography after AI companies disclosed discoveries affecting some cryptographic systems in use today; the agencies said the findings do not pose an immediate and widespread threat, and the advisory was aimed at national security systems, not Bitcoin specifically. No practical quantum attack on Bitcoin has been publicly demonstrated, and no quantum computer capable of breaking Bitcoin's signatures is known to exist. The long-term risk centers on addresses with exposed public keys (about 6.9 million BTC, per a March 2026 Google Quantum AI estimate). Bitcoin developers are working on quantum-resistant upgrades (including BIP-360), and OneCurrency will adopt the network's quantum-resistant standards as they are finalized &mdash; it does not claim to be quantum-proof today. Practical steps for users: do not reuse addresses, keep your recovery phrase offline, and move long-term holdings off old or reused addresses.
+
 ## Overview
 - Non-custodial Bitcoin wallet for **mainnet and testnet**, built on BIP39 + BIP84 (native SegWit / bech32 addresses).
 - Create a wallet, receive with QR codes, and send with a full fee preview before you confirm.

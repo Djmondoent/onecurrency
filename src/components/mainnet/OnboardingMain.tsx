@@ -334,7 +334,7 @@ export default function OnboardingMain({
             <div className="onboarding-copy">
               <h2>Welcome to One Currency</h2>
               <p className="subtle">A simple Bitcoin wallet where you control your keys.</p>
-              <p className="onboarding-note">No account. No bank login. No KYC. Your Bitcoin keys stay with you.</p>
+              <p className="onboarding-note">No account with OneCurrency. No KYC by OneCurrency. Your Bitcoin keys stay with you, and you are in full control of your funds at all times. Optional third-party buy and bank features (bank linking coming soon) run their own login and identity checks inside their own flows &mdash; OneCurrency never sees your bank login or identity documents.</p>
             </div>
             <div className="onboarding-actions onboarding-actions--stack">
               <button className="btn btn-primary onboarding-main-button" type="button" onClick={openCreateFlow}>

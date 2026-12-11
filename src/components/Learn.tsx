@@ -11,7 +11,7 @@ const topics: Topic[] = [
   { id: 'what-money', title: 'What is Money?', points: ['A shared way to store and trade value', 'Good money is scarce, portable, and hard to fake', 'Bitcoin is digital, scarce, and moves globally in minutes'] },
   { id: 'mining', title: 'Bitcoin Mining', points: ['Miners bundle transactions into blocks', 'They compete with energy + hardware to add blocks', 'Honest work secures the network and earns new BTC + fees'] },
   { id: 'non-custodial', title: 'Why Non-Custodial?', points: ['Only you hold the keys; no one can freeze your funds', 'No ID or personal data required to self-custody', 'Take back your privacy by keeping control of your wallet'] },
-  { id: 'kyc', title: 'KYC and Privacy', points: ['KYC collects IDs and links your transactions to you', 'No-KYC wallets avoid sharing personal info', 'Protect your identity by staying in control of your keys'] },
+  { id: 'kyc', title: 'KYC and Privacy', points: ['KYC collects IDs and links your transactions to you', 'The OneCurrency wallet itself needs no account and no KYC by OneCurrency \u2014 your keys and personal info stay with you', 'Optional third-party buy or bank features run their own identity checks inside their own flows; OneCurrency never sees those documents'] },
   { id: 'keys', title: 'Keep Your Keys Safe', points: ['Your 12, 20, or 24 words = your money; lose them and funds are gone', 'Store offline on paper/metal; never share or screenshot', 'Back up once, verify twice, and keep spares in safe places'] },
 ]
 

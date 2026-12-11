@@ -114,6 +114,8 @@
             <a href="#backups">Backups &amp; Recovery</a> |
             <a href="#fees">Fees &amp; Pricing</a> |
             <a href="#privacy">Privacy &amp; Trust</a> |
+            <a href="#coming-soon">Coming Soon: Plaid Bank Linking</a> |
+            <a href="#quantum">Quantum Security</a> |
             <a href="#faucet">Faucet</a>
           </p>
         </div>
@@ -124,7 +126,7 @@
         </div>
         <div class="card">
           <h3>Is OneCurrency custodial or non-custodial?</h3>
-          <p>Non-custodial. You hold the keys. OneCurrency never has access to your Bitcoin.</p>
+          <p>Non-custodial (self-custody). You hold the keys and are in full control of your funds at all times. OneCurrency is Bitcoin software &mdash; not a bank, exchange, or custodian &mdash; and it never has access to your Bitcoin, your bank or account information, or your identity documents.</p>
         </div>
         <div class="card">
           <h3>What cryptocurrencies does OneCurrency support?</h3>
@@ -140,7 +142,7 @@
         </div>
         <div class="card">
           <h3>Do I need to provide ID or KYC?</h3>
-          <p>No. There is no KYC. You can create a wallet without signup.</p>
+          <p>No KYC by OneCurrency, and no account with OneCurrency. You can create a wallet without signup &mdash; your keys are generated and stored on your own device. Buying Bitcoin is separate: purchases are handled by a third-party provider (today, MoonPay), and where that provider requires identity checks, the provider runs them inside its own checkout. OneCurrency never sees or receives your identity documents, and receives only the status of a purchase.</p>
         </div>
 
         <div class="section" id="safety">
@@ -231,8 +233,46 @@
           <p>Your private keys stay on your device. Bitcoin transactions are public on the blockchain. Any additional tracking depends on your site or app analytics choices, so keep it simple and transparent.</p>
         </div>
         <div class="card">
+          <h3>Does OneCurrency see my bank login or identity documents?</h3>
+          <p>No. OneCurrency never has access to your bank login, account information, or identity (KYC) documents. Where an optional third-party feature needs them &mdash; buying Bitcoin today, or bank linking when it launches &mdash; you enter them inside that third party's own secure flow, they go to that third party and your bank only, and they never touch OneCurrency's servers. See the <a href="/privacy.html">Privacy Policy</a> for the full detail.</p>
+        </div>
+        <div class="card">
           <h3>How can I avoid phishing sites pretending to be OneCurrency?</h3>
           <p>Only use the official domain and bookmark it. Never enter your seed phrase on random sites. OneCurrency will never ask you for your seed phrase to verify anything.</p>
+        </div>
+
+        <div class="section" id="coming-soon">
+          <h2>Coming Soon: Plaid Bank Linking</h2>
+          <p>Optional features in development &mdash; planned, not live yet.</p>
+        </div>
+        <div class="card">
+          <h3>What is coming soon?</h3>
+          <p>We are working on optional bank linking through Plaid, and identity verification and buying through third-party providers (Stripe Crypto Onramp is planned; MoonPay is today's buy provider). These features are <strong>planned, not live yet</strong> &mdash; nothing about how your wallet works today changes until you choose to use them.</p>
+        </div>
+        <div class="card">
+          <h3>If I use bank linking or buying, who sees my information?</h3>
+          <p>The third party &mdash; not OneCurrency. If you choose to link a bank, you will log in inside Plaid's own secure flow: your bank credentials and account details go to Plaid and your bank, never touch OneCurrency's servers, and OneCurrency cannot see them. If a buy requires identity checks, the provider (MoonPay today, Stripe when added) runs them inside its own checkout. OneCurrency receives only the status of your purchase, and your Bitcoin is delivered by the provider straight to your wallet address. You stay in full control of your funds at all times.</p>
+        </div>
+
+        <div class="section" id="quantum">
+          <h2>Quantum Security</h2>
+          <p>Straight facts about quantum computers and Bitcoin, and what you can do now.</p>
+        </div>
+        <div class="card">
+          <h3>What happened in December 2026?</h3>
+          <p>On December 2, 2026, U.S. agencies &mdash; the NSA, CISA, and the White House cyber office &mdash; urged organizations to accelerate migration to post-quantum cryptography, after AI companies disclosed discoveries affecting some cryptographic systems in use today. The agencies said the findings do <strong>not</strong> pose an immediate and widespread threat, and the advisory was aimed at national security systems, not at Bitcoin specifically. Fear around the announcement moved markets, but no practical quantum attack on Bitcoin has been publicly demonstrated, and no quantum computer capable of breaking Bitcoin's signatures is known to exist.</p>
+        </div>
+        <div class="card">
+          <h3>Where is the real long-term risk?</h3>
+          <p>Bitcoin signs transactions with elliptic-curve cryptography. A future, sufficiently powerful quantum computer could target addresses whose public keys are already exposed &mdash; estimated at about 6.9 million BTC (Google Quantum AI estimate, March 2026), much of it in old or reused addresses. Coins in fresh addresses that have never been spent from are far less exposed, because their public keys are not revealed until they are spent.</p>
+        </div>
+        <div class="card">
+          <h3>What is being done about it?</h3>
+          <p>Bitcoin developers are working on quantum-resistant upgrade proposals, including BIP-360, with draft proposals aimed for the end of January, and experimental quantum-resistant transfers have already run on Bitcoin's mainnet. OneCurrency follows Bitcoin's post-quantum migration and will adopt the network's quantum-resistant standards as they are finalized. To be clear: no wallet &mdash; including OneCurrency &mdash; is quantum-proof today, because the network upgrade itself is still being built.</p>
+        </div>
+        <div class="card">
+          <h3>What should I do now?</h3>
+          <p>Do not reuse addresses &mdash; use a fresh address for payments. Keep your recovery phrase offline, never in email, notes apps, or cloud drives. For long-term holdings, consider moving funds off old or reused addresses to fresh ones. And keep your wallet software up to date so you receive network security upgrades as they land.</p>
         </div>
 
         <div class="section" id="faucet">
@@ -256,6 +296,7 @@
       <div class="footer">
         <div>OneCurrency FAQ</div>
         <div class="links">
+          <a href="/privacy.html">Privacy Policy</a>
           <a href="/tutorial.html">Tutorial</a>
           <a href="https://onecurrency.net">Open wallet</a>
           <a href="https://coinfaucet.eu/en/btc-testnet/">Testnet Faucet</a>
