@@ -52,6 +52,8 @@ export default function OnboardingMain({
   const [showBackupUnlockPassword, setShowBackupUnlockPassword] = useState(false)
   const [backupTouched, setBackupTouched] = useState(false)
   const [showBackupQr, setShowBackupQr] = useState(false)
+  const [revealedWords, setRevealedWords] = useState<string[]>([])
+  const [wordsStatus, setWordsStatus] = useState('')
 
   useEffect(() => {
     if (initialStage === 'backup') {
@@ -150,6 +152,30 @@ export default function OnboardingMain({
       setBackupStatus('Backup QR ready. Save it somewhere private before you continue.')
     } catch (e: any) {
       setBackupStatus(e?.message || 'Unable to prepare your backup QR right now.')
+    }
+  }
+
+  const handleRevealWords = async () => {
+    setWordsStatus('')
+    try {
+      let words = getMnemonic()
+      if (!words) {
+        const password = (walletPassword || backupUnlockPassword).trim()
+        if (!password) {
+          setWordsStatus('Enter your wallet password first.')
+          return
+        }
+        words = await unlockMnemonic(password)
+      }
+      const list = (words || '').trim().split(/\s+/).filter(Boolean)
+      if (!list.length) {
+        setWordsStatus('Unable to show your recovery words right now.')
+        return
+      }
+      setRevealedWords(list)
+      setBackupTouched(true)
+    } catch (e: any) {
+      setWordsStatus(e?.message || 'Unable to show your recovery words right now.')
     }
   }
 
@@ -562,6 +588,34 @@ export default function OnboardingMain({
                 </div>
               </label>
             )}
+            <div className="onboarding-copy" style={{ marginTop: 16 }}>
+              <h3>Write these {revealedWords.length || wordCount} words down</h3>
+              <p className="subtle">
+                Your recovery phrase is <strong>generated on this device</strong>. It is the only way back into your wallet.
+              </p>
+            </div>
+            {revealedWords.length === 0 ? (
+              <div className="onboarding-actions onboarding-actions--stack">
+                <button className="btn onboarding-main-button" type="button" onClick={handleRevealWords}>
+                  Show My Recovery Words
+                </button>
+              </div>
+            ) : (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 4 }}>
+                  {revealedWords.map((word, index) => (
+                    <div key={index} style={{ border: '1px solid var(--border, #ddd)', borderRadius: 10, padding: '8px 12px', display: 'flex', gap: 8, alignItems: 'baseline' }}>
+                      <span className="subtle" style={{ minWidth: 20 }}>{String(index + 1).padStart(2, '0')}</span>
+                      <span translate="no" style={{ fontWeight: 600 }}>{word}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="note onboarding-note-block" style={{ marginTop: 12 }}>
+                  Anyone with these words can take your Bitcoin. Never share them, and never type them into any website.
+                </div>
+              </>
+            )}
+            {wordsStatus && <div className="badge">{wordsStatus}</div>}
             <div className="onboarding-actions onboarding-actions--stack">
               <button className="btn onboarding-main-button" type="button" onClick={handleDownloadBackup}>
                 Download Backup
