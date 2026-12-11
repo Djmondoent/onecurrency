@@ -80,6 +80,13 @@ export default function BuyBitcoin({ address, onRefresh }: { address: string; on
     <WindowShell id="buyBitcoin" title="Buy Bitcoin">
       <p>Buy BTC with a bank account, debit card, or credit card and have it delivered to this wallet.</p>
       <p className="subtle">MoonPay handles payment, identity verification, exchange rates, and delivery. Payment methods, fees, limits, and countries are confirmed at checkout.</p>
+      <div className="note" style={{ marginTop: 12 }}>
+        <button className="btn btn-primary" type="button" disabled aria-disabled="true" style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+          <span>Fund Your Bitcoin Wallet</span>
+          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, border: '1px solid currentColor', borderRadius: 999, padding: '2px 8px' }}>COMING SOON</span>
+        </button>
+        <p className="subtle" style={{ marginTop: 8, textAlign: 'center' }}>Powered by Plaid and Stripe &mdash; link your bank account and fund this wallet directly. Your bank login and identity checks will run inside Plaid and Stripe&rsquo;s own secure flows. OneCurrency never sees them and never holds your funds.</p>
+      </div>
       <div className="note" role="status" style={{ marginTop: 12 }}>
         {loading ? 'Checking purchase availability…' : !config?.enabled ? 'Bank and card purchases are not available yet. You can still receive BTC using your wallet address.' :
           config.environment === 'sandbox' ? 'Test checkout — no real payment or Bitcoin delivery.' : 'Bitcoin mainnet · purchases deliver real BTC.'}
