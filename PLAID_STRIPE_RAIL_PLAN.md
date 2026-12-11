@@ -6,6 +6,17 @@ production access and issues API keys, and the reference for Plaid's risk
 assessment. Owner: DJ Billions Holdings · OneCurrency (onecurrency.net).
 Drafted December 11, 2026.
 
+MODEL DECISION (owner, December 11, 2026): Option A — provider onramp.
+Stripe is the seller and merchant of record; OneCurrency never holds
+Bitcoin inventory, never sells its own Bitcoin, and never touches user
+funds. The principal/inventory model (OneCurrency selling its own BTC
+at a spread) was considered and set aside: it would make OneCurrency a
+regulated money transmitter / virtual currency business with its own
+KYC/AML program and inventory and payment-reversal risk. Revenue share:
+whether Stripe offers platforms any revenue share or partner economics
+on onramp volume was asked of Axis Delara (Plaid) on December 11, 2026;
+answer pending.
+
 ## 1. What this feature is
 
 A "Fund Your Bitcoin Wallet" button in the Buy Bitcoin screen. The user links a
