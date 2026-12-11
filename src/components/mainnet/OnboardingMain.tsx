@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { QRCodeCanvas } from 'qrcode.react'
-import { getAddressType, setAddressType, AddressType, getMnemonic, unlockMnemonic, lockSessionMnemonic } from '../../lib/storage.mainnet'
+import { getAddressType, setAddressType, AddressType, getMnemonic, unlockMnemonic } from '../../lib/storage.mainnet'
 import { generateMnemonic, isLegacyTwentyWordMnemonic, isSupportedMnemonic, normalizeMnemonic } from '../../lib/wallet.mainnet'
 import { encryptMnemonic, decryptMnemonic } from '../../lib/crypto'
 import QrScanner from '../QrScanner'
 import WindowShell from '../WindowShell'
 
 type Mode = 'beginner' | 'advanced'
-type Stage = 'welcome' | 'explain' | 'create' | 'restore' | 'backup' | 'confirm' | 'lock' | 'success'
+type Stage = 'welcome' | 'explain' | 'create' | 'restore' | 'backup' | 'confirm' | 'lock' | 'created' | 'success'
 type Journey = 'create' | 'restore' | null
 type RestoreMethod = 'phrase' | 'encrypted' | 'qr'
 
@@ -57,7 +57,9 @@ export default function OnboardingMain({
   const [confirmShuffled, setConfirmShuffled] = useState<string[]>([])
   const [confirmOrder, setConfirmOrder] = useState<number[]>([])
   const [confirmStatus, setConfirmStatus] = useState('')
+  const [pendingMnemonic, setPendingMnemonic] = useState('')
   const [lockPassword, setLockPassword] = useState('')
+  const [lockConfirm, setLockConfirm] = useState('')
   const [lockStatus, setLockStatus] = useState('')
   const [wordsStatus, setWordsStatus] = useState('')
 
@@ -89,11 +91,12 @@ export default function OnboardingMain({
       { key: journey === 'restore' ? 'restore' : 'create', label: journey === 'restore' ? 'Restore' : 'Create' },
     ]
     if (journey === 'create') base.push({ key: 'backup', label: 'Save Backup' }, { key: 'confirm', label: 'Confirm Backup' }, { key: 'lock', label: 'Lock Wallet' })
+    if (stage === 'created') base.push({ key: 'created', label: 'Ready' })
     else if (stage === 'success') base.push({ key: 'success', label: 'Ready' })
     return base
   }, [journey, stage])
 
-  const currentStepKey = stage === 'success' ? 'success' : stage
+  const currentStepKey = stage === 'success' ? 'success' : stage === 'created' ? 'created' : stage
 
   const openCreateFlow = () => {
     setJourney('create')
@@ -177,6 +180,7 @@ export default function OnboardingMain({
   }
 
   const resolveWords = async (): Promise<string[] | null> => {
+    if (pendingMnemonic) return pendingMnemonic.trim().split(/\s+/).filter(Boolean)
     let words = getMnemonic()
     if (!words) {
       const password = (walletPassword || backupUnlockPassword).trim()
@@ -223,58 +227,52 @@ export default function OnboardingMain({
     setStage('lock')
   }
 
-  const handleLockWallet = async () => {
+  const handleSetPassword = async () => {
     setLockStatus('')
     const pw = lockPassword.trim()
     if (!pw) {
-      setLockStatus('Enter the password you created for this wallet.')
+      setLockStatus('Choose a password for this wallet.')
       return
     }
-    try {
-      const phrase = await unlockMnemonic(pw)
-      const list = await resolveWords()
-      if (!phrase || !list || phrase.trim().toLowerCase() !== list.join(' ').toLowerCase()) {
-        setLockStatus('That password does not open this wallet. Try again.')
-        return
-      }
-      lockSessionMnemonic()
-      onDone()
-    } catch {
-      setLockStatus('That password does not open this wallet. Try again.')
+    if (pw !== lockConfirm.trim()) {
+      setLockStatus('The two passwords do not match.')
+      return
     }
+    if (!pendingMnemonic) {
+      setLockStatus('Your recovery phrase is missing. Go back and start again.')
+      return
+    }
+    const ok = await onCreate(pw, addrType, pendingMnemonic)
+    if (!ok) {
+      setLockStatus('We could not create your wallet right now. Try again.')
+      return
+    }
+    setWalletPassword(pw)
+    setPendingMnemonic('')
+    setBackupJson('')
+    setShowBackupQr(false)
+    setSuccessMessage('Your One Currency wallet is ready. You can now receive Bitcoin, send Bitcoin, and manage your wallet.')
+    setStage('created')
   }
 
   const handleCreateWallet = async () => {
     setActionStatus('')
-    const password = walletPassword.trim()
-    if (!password) {
-      setActionStatus('Create a wallet password for this device before you continue.')
-      return
-    }
     setAddressType(addrType)
+    let phrase = ''
     if (useCustomPhrase) {
-      const phrase = normalizeWords(customPhrase)
+      phrase = normalizeWords(customPhrase)
       if (!isImportablePhrase(phrase)) {
         setActionStatus('Enter a valid 12- or 24-word BIP39 phrase, or a legacy 20-word OneCurrency phrase.')
         return
       }
-      const ok = await onCreate(password, addrType, phrase)
-      if (!ok) {
-        setActionStatus('We could not create your wallet from that backup phrase.')
-        return
-      }
     } else {
-      const generatedPhrase = wordCount === 12 ? undefined : await generateMnemonic(wordCount)
-      const ok = await onCreate(password, addrType, generatedPhrase)
-      if (!ok) {
-        setActionStatus('We could not create your wallet right now.')
-        return
-      }
+      phrase = await generateMnemonic(wordCount)
     }
+    setPendingMnemonic(phrase)
+    setRevealedWords(phrase.trim().split(/\s+/).filter(Boolean))
     setBackupJson('')
-    setBackupTouched(false)
+    setBackupTouched(true)
     setShowBackupQr(false)
-    setSuccessMessage('Your One Currency wallet is ready. You can now receive Bitcoin, send Bitcoin, and manage your wallet.')
     setStage('backup')
   }
 
@@ -475,32 +473,13 @@ export default function OnboardingMain({
           <div className="onboarding-panel">
             <div className="onboarding-copy">
               <h2>Create Your Bitcoin Wallet</h2>
-              <p className="subtle">We will create your wallet on this device. After that, you must save your backup.</p>
+              <p className="subtle">First we show you your recovery phrase and have you confirm it. Your wallet is created when you set your password — nothing is saved on this device before that.</p>
             </div>
-            <label className="onboarding-field">
-              <span className="onboarding-field-label">Wallet password for this device</span>
-              <div className="row onboarding-input-row">
-                <input
-                  className="input"
-                  type={showWalletPassword ? 'text' : 'password'}
-                  form="noop-pass-form"
-                  placeholder="Choose a password you will remember"
-                  value={walletPassword}
-                  onChange={(e) => setWalletPassword(e.target.value)}
-                />
-                <button type="button" className="btn" onClick={() => setShowWalletPassword((value) => !value)}>
-                  {showWalletPassword ? 'Hide' : 'Show'}
-                </button>
-              </div>
-              <div className="subtle" style={{ marginTop: 6 }}>
-                This password protects your wallet on this device only.
-              </div>
-            </label>
             {renderAdvancedSetup(true)}
             {actionStatus && <div className="alert">{actionStatus}</div>}
             <div className="onboarding-actions">
               <button className="btn btn-primary onboarding-main-button" type="button" onClick={handleCreateWallet}>
-                Create My Wallet
+                Continue
               </button>
               <button className="btn btn-ghost" type="button" onClick={() => setStage('explain')}>
                 Back
@@ -633,9 +612,11 @@ export default function OnboardingMain({
               </p>
             </div>
             <div className="note onboarding-note-block">
-              Your backup file and QR are protected with the same wallet password you just created.
+              {pendingMnemonic
+                ? 'Your recovery words above are your backup. An encrypted backup file and QR will also be available right after you set your password.'
+                : 'Your backup file and QR are protected with the same wallet password you just created.'}
             </div>
-            {!walletPassword.trim() && (
+            {!walletPassword.trim() && !pendingMnemonic && (
               <label className="onboarding-field">
                 <span className="onboarding-field-label">Wallet password</span>
                 <div className="row onboarding-input-row">
@@ -682,19 +663,23 @@ export default function OnboardingMain({
             )}
             {wordsStatus && <div className="badge">{wordsStatus}</div>}
             <div className="onboarding-actions onboarding-actions--stack">
-              <button className="btn onboarding-main-button" type="button" onClick={handleDownloadBackup}>
-                Download Backup
-              </button>
-              <button className="btn onboarding-main-button" type="button" onClick={handleShowBackupQr}>
-                Show Backup QR
-              </button>
+              {!pendingMnemonic && (
+                <>
+                  <button className="btn onboarding-main-button" type="button" onClick={handleDownloadBackup}>
+                    Download Backup
+                  </button>
+                  <button className="btn onboarding-main-button" type="button" onClick={handleShowBackupQr}>
+                    Show Backup QR
+                  </button>
+                </>
+              )}
               <button
                 className="btn btn-primary onboarding-main-button"
                 type="button"
                 disabled={!backupTouched}
-                onClick={initialStage === 'backup' ? onDone : goToConfirm}
+                onClick={pendingMnemonic ? goToConfirm : onDone}
               >
-                {initialStage === 'backup' ? 'I Saved My Backup - Go to Wallet' : 'Continue — Confirm My Backup'}
+                {pendingMnemonic ? 'I Have Written Them Down — Continue' : 'I Saved My Backup - Go to Wallet'}
               </button>
             </div>
             {backupStatus && <div className="badge">{backupStatus}</div>}
@@ -753,9 +738,9 @@ export default function OnboardingMain({
         {stage === 'lock' && (
           <div className="onboarding-panel">
             <div className="onboarding-copy">
-              <h2>Lock your wallet</h2>
+              <h2>Set a password</h2>
               <p className="subtle">
-                Your wallet is encrypted on this device and opens with your password. Enter your password to lock it now — this proves your password works before you rely on it.
+                Your wallet is encrypted on this device and opens with this password. Setting it creates your wallet.
               </p>
             </div>
             <label className="onboarding-field" style={{ display: 'block', marginTop: 12 }}>
@@ -767,21 +752,63 @@ export default function OnboardingMain({
                 autoComplete="off"
                 value={lockPassword}
                 onChange={(e) => setLockPassword(e.target.value)}
-                placeholder="Enter your wallet password"
+                placeholder="Choose a password"
+              />
+            </label>
+            <label className="onboarding-field" style={{ display: 'block', marginTop: 12 }}>
+              <span className="onboarding-field-label">Confirm password</span>
+              <input
+                className="input"
+                type="password"
+                form="noop-pass-form"
+                autoComplete="off"
+                value={lockConfirm}
+                onChange={(e) => setLockConfirm(e.target.value)}
+                placeholder="Enter the same password again"
               />
             </label>
             <div className="note onboarding-note-block" style={{ marginTop: 12 }}>
-              Use a strong password you will remember. Only you know it — it never leaves this device. Lose your phrase and there is no recovery, not even from us.
+              Use a strong password you will remember. Only you know it — it never leaves this device.
+            </div>
+            <div className="note onboarding-note-block" style={{ marginTop: 8 }}>
+              Lose your phrase and there is no recovery — not even from us. Keep it somewhere safe.
             </div>
             {lockStatus && <div className="badge" style={{ marginTop: 12 }}>{lockStatus}</div>}
             <div className="onboarding-actions onboarding-actions--stack" style={{ marginTop: 16 }}>
-              <button className="btn btn-primary onboarding-main-button" type="button" onClick={handleLockWallet}>
-                Lock wallet
+              <button className="btn btn-primary onboarding-main-button" type="button" onClick={handleSetPassword}>
+                Set password
               </button>
-              <button className="btn onboarding-main-button" type="button" onClick={onDone}>
-                Skip — Go to Wallet
+              <button className="btn onboarding-main-button" type="button" onClick={() => setStage('confirm')}>
+                Back
               </button>
             </div>
+          </div>
+        )}
+
+        {stage === 'created' && (
+          <div className="onboarding-panel">
+            <div className="onboarding-copy">
+              <h2>Your wallet is ready</h2>
+              <p className="subtle">{successMessage}</p>
+            </div>
+            <div className="onboarding-actions onboarding-actions--stack">
+              <button className="btn onboarding-main-button" type="button" onClick={handleDownloadBackup}>
+                Download Backup
+              </button>
+              <button className="btn onboarding-main-button" type="button" onClick={handleShowBackupQr}>
+                Show Backup QR
+              </button>
+              <button className="btn btn-primary onboarding-main-button" type="button" onClick={onDone}>
+                Go to Wallet
+              </button>
+            </div>
+            {backupStatus && <div className="badge">{backupStatus}</div>}
+            {showBackupQr && backupJson && (
+              <div className="onboarding-qr-panel">
+                <QRCodeCanvas value={backupJson} size={220} includeMargin={true} />
+                <div className="subtle">Point another device at this QR only in a private place.</div>
+              </div>
+            )}
           </div>
         )}
 
