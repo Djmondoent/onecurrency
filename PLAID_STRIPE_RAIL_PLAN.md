@@ -3,7 +3,7 @@
 Status: PLANNED — not live. No Plaid or Stripe code, SDK, or keys exist in this
 project yet. This document is the blueprint we code from the day Plaid approves
 production access and issues API keys, and the reference for Plaid's risk
-assessment. Owner: DJ Billions Holdings · OneCurrency (onecurrency.net).
+assessment. Owner: One Currency LLC (onecurrency.net).
 Drafted December 11, 2026.
 
 MODEL DECISION (owner, December 11, 2026): Option A — provider onramp.
