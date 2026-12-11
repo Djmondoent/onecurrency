@@ -10,7 +10,9 @@ import {
   selectForTargetsWithFee,
   SendTarget,
 } from '../../lib/wallet.mainnet'
-import { fetchBtcUsd } from '../../lib/api.mainnet'
+import { fetchBtcUsd, broadcastTx } from '../../lib/api.mainnet'
+import { saveUtxoSnapshot, loadUtxoSnapshot, listOutbox, addToOutbox, removeFromOutbox } from '../../lib/offline.mainnet'
+import { QRCodeCanvas } from 'qrcode.react'
 import QrScanner from '../QrScanner'
 import { playSendSound } from '../../receiveSound'
 import { getMnemonic } from '../../lib/storage.mainnet'
@@ -36,6 +38,11 @@ export default function SendMain({ fromAddress, onBroadcasted, requestPassphrase
   const [signedPsbt, setSignedPsbt] = useState<string>('')
   const [psbtStatus, setPsbtStatus] = useState<string | null>(null)
   const [scanOpen, setScanOpen] = useState(false)
+  const [usingOffline, setUsingOffline] = useState(false)
+  const [offlineSavedAt, setOfflineSavedAt] = useState<number | null>(null)
+  const [offlineSent, setOfflineSent] = useState<{ txid: string; hex: string } | null>(null)
+  const [outboxCount, setOutboxCount] = useState<number>(() => listOutbox().length)
+  const [outboxMsg, setOutboxMsg] = useState<string | null>(null)
 
   const parsePayment = (raw: string) => {
     const v = raw.trim()
@@ -87,14 +94,53 @@ export default function SendMain({ fromAddress, onBroadcasted, requestPassphrase
     try {
       const u = await getUtxosForAddress(fromAddress)
       setUtxos(u as any)
+      setUsingOffline(false)
+      setOfflineSavedAt(null)
+      void saveUtxoSnapshot(fromAddress, u as any, feeRate)
     } catch (e: any) {
-      const msg = e?.message || 'Failed to load UTXOs'
-      setUtxoErr(msg)
-      setError(msg)
-      setUtxos([])
+      const snap = loadUtxoSnapshot()
+      if (snap && snap.address === fromAddress && snap.utxos.length) {
+        setUtxos(snap.utxos as any)
+        setUsingOffline(true)
+        setOfflineSavedAt(snap.savedAt)
+        if (snap.feeRate) setFeeRate((prev) => prev ?? snap.feeRate)
+        setUtxoErr(null)
+        setError(null)
+      } else {
+        const msg = e?.message || 'Failed to load UTXOs'
+        setUtxoErr(msg)
+        setError(msg)
+        setUtxos([])
+      }
     }
   }
   useEffect(() => { loadUtxos() }, [fromAddress])
+
+  const flushOutbox = async () => {
+    const pending = listOutbox()
+    if (!pending.length) { setOutboxCount(0); return }
+    let sentAny = false
+    for (const entry of pending) {
+      try {
+        await broadcastTx(entry.hex)
+        removeFromOutbox(entry.hex)
+        sentAny = true
+      } catch {}
+    }
+    const remaining = listOutbox().length
+    setOutboxCount(remaining)
+    if (sentAny) {
+      setOutboxMsg(remaining === 0 ? 'Your offline payment was broadcast.' : 'An offline payment was broadcast. ' + remaining + ' still waiting.')
+      try { await onBroadcasted() } catch {}
+    }
+  }
+  useEffect(() => {
+    void flushOutbox()
+    const onOnline = () => { void flushOutbox(); void loadUtxos() }
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {
     const handler = (evt: Event) => {
       const detail = (evt as CustomEvent).detail as { id?: string } | undefined
@@ -182,7 +228,15 @@ export default function SendMain({ fromAddress, onBroadcasted, requestPassphrase
       const ok = await ensureSendAuth()
       if (!ok) { setError('Passphrase required to send'); return }
       if (!utxos.length) { setError('Waiting for wallet UTXOs. Try again in a moment.'); await loadUtxos(); return }
-      const result = await buildAndBroadcastMulti(fromAddress, targets, feeRate, utxos as any)
+      const result = await buildAndBroadcastMulti(fromAddress, targets, feeRate, utxos as any, usingOffline ? { offline: true } : undefined)
+      if (usingOffline) {
+        addToOutbox({ hex: result.hex, txid: result.txid, createdAt: Date.now(), summary: totalAmount + ' sats from ' + fromAddress })
+        setOutboxCount(listOutbox().length)
+        setOfflineSent({ txid: result.txid, hex: result.hex })
+        setConfirmOpen(false)
+        playSendSound()
+        return
+      }
       setTxid(result.txid)
       setConfirmOpen(false)
       playSendSound()
@@ -339,6 +393,30 @@ export default function SendMain({ fromAddress, onBroadcasted, requestPassphrase
 
         {error && <div className="alert" style={{ marginTop: 8 }}>{error}</div>}
 
+        {usingOffline && (
+          <div className="note" style={{ marginTop: 8 }}>
+            You are offline. This payment will be built from your saved coin set{offlineSavedAt ? ' (saved ' + new Date(offlineSavedAt).toLocaleString() + ')' : ''} and signed on this device. It broadcasts automatically when you reconnect, or you can hand the signed transaction to any connected device.
+          </div>
+        )}
+        {outboxCount > 0 && (
+          <div className="note" style={{ marginTop: 8 }}>
+            {outboxCount} signed payment{outboxCount === 1 ? '' : 's'} waiting to broadcast. {outboxMsg || 'They send automatically when a connection is available.'}
+          </div>
+        )}
+        {offlineSent && (
+          <div className="note" style={{ marginTop: 8 }}>
+            <div style={{ fontWeight: 700 }}>Signed offline — not broadcast yet</div>
+            <div className="mono" style={{ wordBreak: 'break-all', marginTop: 6 }}>Txid: {offlineSent.txid}</div>
+            <div style={{ marginTop: 8, display: 'flex', justifyContent: 'center' }}>
+              <QRCodeCanvas value={offlineSent.hex} size={220} includeMargin={true} />
+            </div>
+            <div className="subtle" style={{ marginTop: 6 }}>Anyone with a connection can broadcast this signed transaction for you — it cannot be changed and contains no keys. It also sends itself from this device when you are back online.</div>
+            <div className="row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+              <button type="button" className="btn" onClick={() => { try { navigator.clipboard.writeText(offlineSent.hex) } catch {} }}>Copy signed transaction</button>
+              <button type="button" className="btn" onClick={() => setOfflineSent(null)}>Done</button>
+            </div>
+          </div>
+        )}
         {txid && (
           <div className="ok" style={{ marginTop: 8 }}>
             Sent! Txid: <span className="mono">{txid}</span>

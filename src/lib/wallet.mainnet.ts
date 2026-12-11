@@ -318,7 +318,7 @@ export async function buildAndBroadcast(fromAddress: string, toAddress: string, 
   return buildAndBroadcastMulti(fromAddress, [{ address: toAddress, value: amountSats }], feeRate)
 }
 
-export async function buildAndBroadcastMulti(fromAddress: string, targets: SendTarget[], feeRate: number, utxosOverride?: Array<Utxo & { address: string }>): Promise<{ txid: string, hex: string }> {
+export async function buildAndBroadcastMulti(fromAddress: string, targets: SendTarget[], feeRate: number, utxosOverride?: Array<Utxo & { address: string }>, opts?: { offline?: boolean }): Promise<{ txid: string, hex: string }> {
   if (!targets.length) throw new Error('Add at least one recipient')
   if (!Number.isFinite(feeRate) || feeRate <= 0) throw new Error('Fee rate must be a positive finite number')
   let total = 0
@@ -359,7 +359,7 @@ export async function buildAndBroadcastMulti(fromAddress: string, targets: SendT
       const child = await getKeyFor(addr)
       if (!child.pub || !child.priv) throw new Error('Missing key material')
       const fromScript = utxoScriptPubKeyFromPubkey(child.pub)
-      await verifySelectedUtxo(u, addr, fromScript)
+      if (!opts?.offline) await verifySelectedUtxo(u, addr, fromScript)
       psbt.addInput({
         hash: u.txid,
         index: u.vout,
@@ -374,7 +374,7 @@ export async function buildAndBroadcastMulti(fromAddress: string, targets: SendT
       const child = await getKeyFor(addr)
       if (!child.pub || !child.priv) throw new Error('Missing key material')
       const tapInfo = getTaprootSpendInfo(addr, child.pub, net, payments)
-      await verifySelectedUtxo(u, addr, tapInfo.output)
+      if (!opts?.offline) await verifySelectedUtxo(u, addr, tapInfo.output)
       psbt.addInput({
         hash: u.txid,
         index: u.vout,
@@ -392,7 +392,7 @@ export async function buildAndBroadcastMulti(fromAddress: string, targets: SendT
       const p2w = payments.p2wpkh({ pubkey: child.pub, network: net })
       const p2sh = payments.p2sh({ redeem: p2w, network: net })
       if (!p2w.output || !p2sh.output) throw new Error('Failed to build redeem scripts')
-      await verifySelectedUtxo(u, addr, p2sh.output)
+      if (!opts?.offline) await verifySelectedUtxo(u, addr, p2sh.output)
       psbt.addInput({
         hash: u.txid,
         index: u.vout,
@@ -405,7 +405,14 @@ export async function buildAndBroadcastMulti(fromAddress: string, targets: SendT
     // legacy P2PKH requires nonWitnessUtxo
     for (const u of selected) {
       const addr = (u as any).address || fromAddress
-      const rawTx = await verifyLegacyPrevout(u.txid, u.vout, addr)
+      let rawTx: Buffer
+      if (opts?.offline) {
+        const cachedHex = (u as any).prevTxHex as string | undefined
+        if (!cachedHex) throw new Error('This saved coin cannot be signed offline yet. Reconnect once so the wallet can refresh, then try again.')
+        rawTx = Buffer.from(cachedHex, 'hex')
+      } else {
+        rawTx = await verifyLegacyPrevout(u.txid, u.vout, addr)
+      }
       psbt.addInput({
         hash: u.txid,
         index: u.vout,
@@ -450,6 +457,11 @@ export async function buildAndBroadcastMulti(fromAddress: string, targets: SendT
   psbt.finalizeAllInputs()
   const tx = psbt.extractTransaction()
   const hex = tx.toHex()
+  if (opts?.offline) {
+    // Signed entirely on this device. The caller stores the hex in the
+    // offline outbox; it is broadcast when a connection is available.
+    return { txid: tx.getId(), hex }
+  }
   const txid = await broadcastTx(hex)
   return { txid, hex }
 }

@@ -195,6 +195,14 @@ export default function Mainnet({ mode = 'beginner', onWalletChange }: { mode?: 
   const [defaultTipPref, setDefaultTipPref] = useState<string>(String(getDefaultTip() || 0))
   const [addrType, setAddrType] = useState<AddressType>(getAddressType())
   const [showUnlockForm, setShowUnlockForm] = useState<boolean>(() => hasEncryptedMnemonic() && !getMnemonic())
+  const [isOffline, setIsOffline] = useState<boolean>(() => { try { return !navigator.onLine } catch { return false } })
+  useEffect(() => {
+    const goOnline = () => setIsOffline(false)
+    const goOffline = () => setIsOffline(true)
+    window.addEventListener('online', goOnline)
+    window.addEventListener('offline', goOffline)
+    return () => { window.removeEventListener('online', goOnline); window.removeEventListener('offline', goOffline) }
+  }, [])
   const [onboardingStatus, setOnboardingStatus] = useState<OnboardingStatus>(() => readOnboardingStatus(hasMnemonic() || hasEncryptedMnemonic()))
   useEffect(() => {
     persistOnboardingStatus(onboardingStatus)
@@ -1550,6 +1558,11 @@ export default function Mainnet({ mode = 'beginner', onWalletChange }: { mode?: 
     <div className="container" id="wallet">
       <h1 className="heading">{t('app.mainnetTitle')}</h1>
       <p className="subtle">{t('app.mainnetSubtitle')}</p>
+      {isOffline && walletExists && (
+        <div className="note" style={{ marginTop: 10 }}>
+          You are offline. Your wallet still works: you can receive Bitcoin at your address, and you can sign payments to broadcast when you reconnect. Balances and history show your last sync.
+        </div>
+      )}
 
       <div className="row toolbar" style={{ margin: '12px 0', flexWrap: 'wrap', gap: 8 }}>
         <nav className="tabs">
