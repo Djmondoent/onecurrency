@@ -18,8 +18,11 @@ custodian. It never holds user funds, never takes custody of Bitcoin or keys,
 never sees bank credentials, and never collects identity documents. Plaid and
 Stripe are the regulated rails; OneCurrency is the self-custody destination.
 
-Today's live buy path is MoonPay (provider-hosted checkout). This rail is the
-successor path once approved. Nothing about the wallet changes: keys are
+There is no live buy provider today. A MoonPay checkout integration was
+built in November 2026 but was never activated (no keys issued, no service
+deployed, purchases disabled), and it was removed from the codebase on
+December 11, 2026 at the owner's direction. This Plaid + Stripe rail will
+be the buy path once approved. Nothing about the wallet changes: keys are
 generated and stored encrypted on the user's device, exactly as today.
 
 ## 2. User flow (target)
@@ -48,8 +51,8 @@ generated and stored encrypted on the user's device, exactly as today.
    (info@onecurrency.net) helps with wallet/delivery-address questions.
 
 Failure paths: bank link fails or account ineligible → Plaid returns an error
-code, app shows a plain-language retry/alternative (card via Stripe, or
-MoonPay today). KYC fails or is flagged → handled and explained by Stripe;
+code, the app shows a plain-language retry or another way to receive
+Bitcoin. KYC fails or is flagged → handled and explained by Stripe;
 OneCurrency receives only a status (e.g. rejected/completed), never the reason
 documents or underlying identity data. Payment fails/ACH returns → Stripe
 handles reversal per its terms; BTC is only delivered after Stripe confirms
@@ -146,8 +149,8 @@ planned until launch, then updated to live wording on launch day).
 
 Open items for Minister (decisions, not defaults): per-purchase and daily
 limits to request (providers set hard caps; we set ours at or below theirs),
-whether to keep MoonPay as a permanent second rail after launch, whether v1
-is one-time links only (recommended) vs saved bank links for repeat funding.
+whether v1 is one-time links only (recommended) vs saved bank links for
+repeat funding.
 
 ## 6. Build sequence once keys arrive
 

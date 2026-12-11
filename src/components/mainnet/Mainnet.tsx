@@ -2401,8 +2401,8 @@ export default function Mainnet({ mode = 'beginner', onWalletChange }: { mode?: 
               <div style={{ fontWeight: 600 }}>Core principles</div>
               <ul style={{ marginTop: 6, paddingLeft: 18 }}>
                 <li>Keys & recovery stay local; you control encryption and backups.</li>
-                <li>No telemetry or ads. Bitcoin data requests go to public Bitcoin APIs. Preparing a purchase also shares your delivery address and IP address with the funding service and MoonPay.</li>
-                <li>Wallet creation keeps keys local. There is no KYC by OneCurrency: optional Bitcoin purchases require identity verification with the purchase provider (MoonPay today), inside that provider's own flow.</li>
+                <li>No telemetry or ads. Bitcoin data requests go to public Bitcoin APIs. When bank funding launches, preparing a purchase will share your delivery address with the funding provider (Plaid and Stripe) &mdash; only with your consent, and only for that purchase.</li>
+                <li>Wallet creation keeps keys local. There is no KYC by OneCurrency: optional Bitcoin purchases will require identity verification with the purchase provider (Stripe), inside that provider's own flow.</li>
                 <li>Coming soon (planned, not live yet): optional bank linking through Plaid. If you choose it, your bank login and account details go to Plaid and your bank only, inside Plaid's own flow &mdash; they never touch OneCurrency's servers, we cannot see them, and we receive only purchase status.</li>
                 <li>Full detail: see the Privacy Policy at https://onecurrency.net/privacy.html</li>
               </ul>

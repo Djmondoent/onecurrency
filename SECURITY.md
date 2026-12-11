@@ -26,7 +26,7 @@ Only the latest release and the main branch are supported with security updates.
 ## Third-party features and data boundaries
 
 - OneCurrency never has access to user funds, bank login credentials, account information, or identity (KYC) documents.
-- Buying Bitcoin is handled by third-party providers (today, MoonPay; Stripe Crypto Onramp planned). Any identity verification happens inside the provider's own flow, under the provider's policy.
+- Buying Bitcoin will be handled by third-party providers (Stripe Crypto Onramp planned; no buy provider is live today). Any identity verification happens inside the provider's own flow, under the provider's policy.
 - Bank linking through Plaid is planned (not live yet). When added, bank credentials and account details will be entered in Plaid's own flow and will never touch OneCurrency's servers; OneCurrency would receive only purchase status.
 
 ## Quantum computing

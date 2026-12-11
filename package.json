@@ -14,10 +14,7 @@
     "build:web": "tsc -b && vite build",
     "prebuild:electron": "npm run icon:win",
     "build:electron": "npm run build:web && electron-builder",
-    "icon:win": "node scripts/make-icon.mjs",
-    "start:funding": "node server/index.mjs",
-    "test:funding": "node tests/funding.test.mjs && node tests/funding-client.test.cjs",
-    "build:funding": "node scripts/build-funding.mjs"
+    "icon:win": "node scripts/make-icon.mjs"
   },
   "dependencies": {
     "@bitcoinerlab/secp256k1": "^1.0.2",
